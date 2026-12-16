@@ -204,6 +204,23 @@ body{background:#D9B98C;background-image:radial-gradient(#00000010 1px,transpare
     </div>
   </section>
 
+  <section class="screen res" id="s-job">
+    <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">職人卡・翻面看看</div>
+    <div class="card" style="text-align:center">
+      <div id="jcard" style="width:150px;margin:6px auto 12px"></div>
+      <h2 id="jname" style="margin:0 0 6px"></h2>
+      <div id="jtag" style="font-weight:700;color:var(--sub)"></div>
+      <p id="jdesc" style="margin:10px 0 0;color:var(--sub)"></p>
+    </div>
+    <div class="card pr">
+      <h3>這個職人的紙偶提示詞</h3>
+      <p class="note" style="margin:0 0 8px">第 4 節用。複製後貼到 AI 生圖工具（例如 Gemini），要改性別、年紀或加 AI 配備，可以先做完測驗再到結果頁調整。</p>
+      <div id="jblocks"></div>
+      <button class="btn" id="jcopy" type="button" style="margin-top:12px">複製提示詞</button>
+      <div id="jcopied" class="note" style="text-align:center"></div>
+    </div>
+    <button class="btn" id="jgo" type="button">做興趣測驗，找我的職涯 DNA</button>
+  </section>
   <section class="screen res" id="s-res">
     <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">入境許可</div>
     <h2 id="rtitle"></h2>
@@ -433,6 +450,14 @@ function result(){
   show("s-res");
   const st=$("s-res");st.classList.remove("on");void st.offsetWidth;st.classList.add("on");
 }
+
+function openJob(name){let t=null,lv="";for(const k of ORDER){const f=T[k].jobs.find(j=>j[0]===name);if(f){t=k;lv=f[1];break}}if(!t)return false;
+ $("jcard").innerHTML=`<div class="hf big" style="${hfv(t)}" aria-hidden="true">${art(t,name,lv)}</div>`;
+ $("jname").textContent=name;$("jtag").textContent=`${t} ${T[t].n}・${lv}產業`;$("jdesc").textContent=`${T[t].n}的人${T[t].d}`;
+ const bl=blocksFor(name);$("jblocks").innerHTML=`<div class="blocks">`+bl.map(b=>`<div class="blk" style="--k:${b[1]}"><b>${b[0]}</b>${b[2]}</div>`).join("")+`</div>`;
+ $("jcopy").onclick=()=>{const txt=bl.map(b=>b[2].replace(/<[^>]+>/g,"")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$("jcopied").textContent="已複製"},()=>{$("jcopied").textContent="請長按上面的文字複製"})};
+ $("jgo").onclick=()=>show("s-cover");show("s-job");return true}
+{const u=new URLSearchParams(location.search);let q=u.get("job");const n=u.get("j");if(!q&&n!==null){const all=ORDER.flatMap(k=>T[k].jobs.map(j=>j[0]));q=all[+n]}if(q)openJob(q);}
 }
 </script>
 </body>
