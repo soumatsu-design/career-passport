@@ -123,6 +123,12 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .hf.big::after{left:0;right:0;border-radius:50% 50% 0 0/100% 100% 0 0}
 .hf.big .tz{left:34%;top:28%;width:32%;height:56%;transform:none;font-size:21px}
 .hf.big .sl{right:auto;left:50%;margin-left:14px;top:5%}
+.sum{font-size:17px;line-height:1.6;font-weight:700;margin:0}.sum b{color:var(--coral)}
+.pcode{text-align:center;border:2px dashed var(--ink)}.pcode .big{font-size:34px;font-weight:900;letter-spacing:.14em;margin:4px 0 2px;font-family:ui-monospace,Menlo,monospace}
+.cin{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-size:26px;font-weight:900;letter-spacing:.14em;text-align:center;text-transform:uppercase}
+.cin::placeholder{color:#c9bca8;font-weight:700}
+#s-code .note a{color:var(--ink);font-weight:700}
+.err{color:var(--coral);font-weight:700;font-size:14px;margin:8px 0 0;min-height:1em}
 .empty{padding:16px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15px;text-align:center;margin-top:16px}
 .copy{margin-top:14px;width:100%}
 .again{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 10px}
@@ -204,6 +210,22 @@ body{background:#D9B98C;background-image:radial-gradient(#00000010 1px,transpare
     </div>
   </section>
 
+  <section class="screen res" id="s-code">
+    <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">未來職人造偶所・第 3 節</div>
+    <h2 style="margin:4px 0 12px">找回你的紙偶提示詞</h2>
+    <div class="card">
+      <h3 style="margin-top:0">輸入你的職人代碼</h3>
+      <p class="note" style="margin:0 0 8px">代碼在學習單 1，像 AI 或 AI-09 這樣。</p>
+      <input id="cin" class="cin" type="text" maxlength="6" placeholder="AI-09" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn" id="cgo" type="button" style="margin-top:10px">找我的結果</button>
+      <p class="err" id="cerr" aria-live="polite"></p>
+    </div>
+    <div id="cres" hidden>
+      <div class="card"><p class="sum" id="csum"></p></div>
+      <div class="card" id="cdetail"></div>
+    </div>
+    <p class="note" style="text-align:center">忘了代碼？<a href="#" id="cnone">直接選職業</a>，或回去<a href="./" id="cquiz">重做興趣測驗</a>。</p>
+  </section>
   <section class="screen res" id="s-job">
     <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">職人卡・翻面看看</div>
     <div class="card" style="text-align:center">
@@ -226,6 +248,12 @@ body{background:#D9B98C;background-image:radial-gradient(#00000010 1px,transpare
     <h2 id="rtitle"></h2>
     <div class="stamps" id="stamps"></div>
     <div class="pile"><div class="k">下一步：去拿這兩疊職業卡</div><div class="backs" id="backs"></div><div class="v" id="pile"></div></div>
+    <div class="card"><p class="sum" id="sum"></p></div>
+    <div class="card pcode">
+      <h3 style="margin:0">你的職人代碼</h3>
+      <div class="big" id="pcode"></div>
+      <p class="note" id="pcodenote" style="margin:0">抄到學習單 1。第 3 節打開「紙偶提示詞」頁，輸入這組代碼就能回到你的結果。</p>
+    </div>
     <div class="card">
       <h3>你的六型排名</h3>
       <p class="note" style="margin:0 0 6px">每一型最多 6 個章，越外圈代表越常選它。</p>
@@ -368,6 +396,7 @@ function blocksFor(job){
 function renderPrompt(){
   const job=$("job").value.trim();
   document.querySelectorAll(".jobs button").forEach(b=>b.classList.toggle("pick",b.dataset.j===job));
+  if(typeof setCode==="function"&&$("s-res").classList.contains("on"))setCode();
   if(!job){$("blocks").innerHTML=`<div class="empty">先選一個職業，提示詞會出現在這裡</div>`;$("copy").hidden=true;return}
   $("blocks").innerHTML=`<div class="blocks">`+blocksFor(job).map(b=>`<div class="blk" style="--k:${b[1]}"><b>${b[0]}</b>${b[2]}</div>`).join("")+`</div>`;
   $("copy").hidden=false;$("copied").textContent="";
@@ -435,6 +464,13 @@ return `<svg class="art" viewBox="0 0 104 170" aria-hidden="true"><rect x="0" y=
 <g transform="rotate(-3 52 150)"><rect x="10" y="139" width="84" height="21" fill="#F0B429"/><text x="52" y="154.5" text-anchor="middle" font-size="${n.length>6?8.5:n.length>4?10:12.5}" font-weight="900" fill="#2B2118" ${FF}>${n}</text></g>
 ${lv?`<text x="95" y="23" text-anchor="end" font-size="8" font-weight="700" fill="#FFF8EA" ${FF}>${lv}產業</text>`:""}</svg>`};
 const hfv=t=>`--sky:${SKY[t]};`+(t==="A"?"--tzb:#F0D878;--tzc:#141414":"");
+const FIT={R:"動手做出看得到的成果",I:"把問題想清楚、弄懂原理",A:"創作出跟別人不一樣的東西",S:"跟人相處、幫別人解決困難",E:"帶頭提點子、說服大家一起做",C:"整理細節、照步驟把事情做好"};
+const summary=(a,b)=>`你是<b>${T[a].n}加${T[b].n}</b>，適合能${FIT[a]}，又能${FIT[b]}的工作。`;
+const ALL=ORDER.flatMap(k=>T[k].jobs.map(j=>j[0]));
+const pad=n=>String(n).padStart(2,"0");
+function setCode(){if(!$("pcode")||top.length<2)return;const j=$("job").value.trim(),n=ALL.indexOf(j);
+  $("pcode").textContent=top[0]+top[1]+(n>=0?"-"+pad(n+1):"");
+  $("pcodenote").textContent=n>=0?`代碼已包含你選的「${j}」。抄到學習單 1，第 3 節打開「紙偶提示詞」頁輸入這組代碼。`:(j?`「${j}」不在卡片裡，第 3 節輸入代碼後再打一次職業就好。抄到學習單 1。`:"抄到學習單 1。點下面一張職業卡，代碼會加上那個職業的號碼。第 3 節打開「紙偶提示詞」頁輸入這組代碼。")}
 function result(){
   const [a,b]=top;
   $("rtitle").innerHTML=`你最常選的是<span>${T[a].n}和${T[b].n}</span>`;
@@ -444,10 +480,11 @@ function result(){
   hex();
   const ranked=ORDER.slice().sort((x,y)=>score[y]-score[x]||(top.indexOf(x)<0?9:top.indexOf(x))-(top.indexOf(y)<0?9:top.indexOf(y))||ORDER.indexOf(x)-ORDER.indexOf(y));
   $("code").innerHTML=`你的興趣代碼<b>${a}${b}</b>`;
+  $("sum").innerHTML=summary(a,b);
   $("rank").innerHTML=ranked.map((t,k)=>`<li class="${top.includes(t)?"top":""}" style="--c:${T[t].c}"><i>${k+1}</i><div>${t} ${T[t].n}<span class="bar" style="width:${Math.max(score[t],.15)/6*100}%"></span></div><span>${score[t]} 個章${k===0?"・最高":""}</span></li>`).join("");
   $("detail").innerHTML=`<h3>這兩型的人常做的工作</h3><p class="tip">點一張職業卡，下面會出現它的紙偶提示詞</p>`+top.map(t=>`<div class="type" style="--c:${T[t].c}"><div class="badge">${t}</div><div><b>${T[t].n}</b><p>${T[t].d}</p></div><div class="jobs">${T[t].jobs.map(j=>`<button class="hf" style="${hfv(t)}" data-j="${j[0]}" aria-label="${j[0]}，${j[1]}產業">${art(t,j[0],j[1])}<span class="tz" style="font-size:${Math.min(18,Math.floor(84/j[0].length))}px">${j[0]}</span><span class="sl">${t}</span><span class="lv">${j[1]}產業</span></button>`).join("")}</div></div>`).join("");
   $("job").value="";$("gear2").value="";gear=[];$("gear").querySelectorAll("button").forEach(x=>x.classList.remove("pick"));renderPrompt();
-  show("s-res");
+  show("s-res");setCode();
   const st=$("s-res");st.classList.remove("on");void st.offsetWidth;st.classList.add("on");
 }
 
@@ -457,6 +494,29 @@ function openJob(name){let t=null,lv="";for(const k of ORDER){const f=T[k].jobs.
  const bl=blocksFor(name);$("jblocks").innerHTML=`<div class="blocks">`+bl.map(b=>`<div class="blk" style="--k:${b[1]}"><b>${b[0]}</b>${b[2]}</div>`).join("")+`</div>`;
  $("jcopy").onclick=()=>{const txt=bl.map(b=>b[2].replace(/<[^>]+>/g,"")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$("jcopied").textContent="已複製"},()=>{$("jcopied").textContent="請長按上面的文字複製"})};
  $("jgo").onclick=()=>show("s-cover");show("s-job");return true}
+const jobBtns=t=>`<div class="type" style="--c:${T[t].c}"><div class="badge">${t}</div><div><b>${T[t].n}</b><p>${T[t].d}</p></div><div class="jobs">${T[t].jobs.map(j=>`<button class="hf" style="${hfv(t)}" data-j="${j[0]}" aria-label="${j[0]}，${j[1]}產業">${art(t,j[0],j[1])}</button>`).join("")}</div></div>`;
+function openCode(raw){
+  const v=(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const m=v.match(/^([RIASEC])([RIASEC])(\d{1,2})?$/);
+  $("cerr").textContent="";
+  if(raw!==null&&!m){$("cerr").textContent="代碼看起來不對，應該是兩個英文字母，後面可能還有兩個數字，例如 AI-09。";return}
+  let types=ORDER,job="";
+  if(m){if(m[1]===m[2]){$("cerr").textContent="兩個英文字母應該不一樣，請再對一次學習單。";return}
+    types=[m[1],m[2]];top=types;
+    if(m[3]){const n=+m[3]-1;if(n<0||n>=ALL.length){$("cerr").textContent="數字超出範圍，請再對一次學習單。";return}job=ALL[n]}
+    $("csum").innerHTML=summary(m[1],m[2]);$("csum").parentElement.hidden=false;
+    $("cin").value=m[1]+m[2]+(m[3]?"-"+pad(+m[3]):"");
+  }else{$("csum").parentElement.hidden=true}
+  $("cdetail").innerHTML=`<h3>${m?"這兩型的職業卡":"所有職業卡"}</h3><p class="tip">點你挑到的那張，下面會出現紙偶提示詞；不在這裡的，直接在下面打字。</p>`+types.map(jobBtns).join("");
+  $("cres").hidden=false;$("cres").appendChild($("prompt"));
+  $("job").value=job;$("gear2").value="";gear=[];$("gear").querySelectorAll("button").forEach(x=>x.classList.remove("pick"));renderPrompt();
+  if(job)$("prompt").scrollIntoView({behavior:slow?"smooth":"auto",block:"start"});
+}
+$("cgo").addEventListener("click",()=>openCode($("cin").value));
+$("cin").addEventListener("keydown",e=>{if(e.key==="Enter")openCode($("cin").value)});
+$("cnone").addEventListener("click",e=>{e.preventDefault();openCode(null)});
+$("cdetail").addEventListener("click",e=>{const b=e.target.closest(".jobs button");if(!b)return;$("job").value=b.dataset.j;renderPrompt();$("prompt").scrollIntoView({behavior:slow?"smooth":"auto",block:"start"})});
+if(/\/prompt\/(index\.html)?$/.test(location.pathname))$("cquiz").href="../";
+if(/\/prompt\/(index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has("code")){const c=new URLSearchParams(location.search).get("code");show("s-code");if(c)openCode(c)}
 {const u=new URLSearchParams(location.search);let q=u.get("job");const n=u.get("j");if(!q&&n!==null){const all=ORDER.flatMap(k=>T[k].jobs.map(j=>j[0]));q=all[+n]}if(q)openJob(q);}
 }
 </script>

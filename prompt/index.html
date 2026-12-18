@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未來職人護照</title>
+<meta name="claude:search" content="給國中生在課堂上玩的興趣探索小遊戲，12 題情境選擇，每答一題蓋一個章，約一分鐘玩完。結果以 Holland 六種興趣類型顯示前兩型、六角形分數圖和職業例子，告訴學生要去拿哪兩疊職業卡；結果頁列出六型排名和興趣代碼；點一個職業會組出生紙偶零件圖用的提示詞，可以多選科技眼鏡、機器人助手等 AI 時代配備，再複製。外觀像一本護照，結果頁是兩個入境章，職業卡和要拿的兩疊牌畫成日本花牌（赤短）風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/*
+VOICE: 輕快、像同學在問你，字少、好點。
+IDEA: 一本「未來職人護照」，每答一題蓋一個章，最後拿到兩個入境章。
+PICTURE: 題目頁是一張護照內頁；結果頁是兩個大章加六角形分數圖。
+COLOUR and TYPE: 簡報的生涯護照色：米色紙、深藍字、珊瑚／薄荷／芥末；Noto Sans TC。
+LAYOUT: 手機單欄，最寬 520px，選項是三張大卡片。
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#F7EFE2,#1C2438);--paper:light-dark(#FFFDF8,#26304A);--shade:light-dark(#E4D6C1,#141A2A);
+--ink:light-dark(#2E3A59,#F3ECDF);--sub:light-dark(#4B5673,#C9C2B5);--muted:light-dark(#857A69,#A39B8D);
+--line:light-dark(#E4D6C1,#3A4562);--coral:#EE7B66;--mint:#4FA893;--must:#F2C04D;--navy:light-dark(#2E3A59,#F2C04D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden}.screen{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 32px;min-height:100svh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.btn{border:0;border-radius:999px;background:var(--coral);color:#fff;font-weight:700;font-size:18px;min-height:52px;padding:0 32px;box-shadow:0 5px 0 #C9604D}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C9604D}
+.ghost{background:transparent;color:var(--sub);box-shadow:none;border:2px solid var(--line)}
+.ghost:active{box-shadow:none}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+/* 封面 */
+.cover{background:#2E3A59;color:#F7EFE2;border-radius:22px;padding:40px 26px 30px;text-align:center;box-shadow:0 10px 0 var(--shade);position:relative;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:12px;border:2px solid rgba(242,192,77,.55);border-radius:14px;pointer-events:none}
+.cover .k{color:#F2C04D;font-size:14px;letter-spacing:.2em;font-weight:700}
+.cover h1{font-size:clamp(34px,10vw,46px);line-height:1.1;margin:10px 0 6px;font-weight:900}
+.cover svg{width:150px;height:150px;margin:18px auto 8px;display:block}
+.cover p{margin:0;color:#E4D6C1}
+.cover .sub{display:inline-block;margin-top:4px;padding:3px 12px;border:1.5px solid #F2C04D;border-radius:999px;color:#F2C04D;font-size:14px;font-weight:700;letter-spacing:.1em}
+.start{margin-top:24px;display:grid;gap:14px;justify-items:center;text-align:center}
+/* 題目頁 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.top b{font-size:15px;color:var(--sub)}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:block}
+.dots i.d{border-color:transparent;background:var(--c,var(--coral))}
+.page{background:var(--paper);border-radius:22px;padding:22px 18px 18px;box-shadow:0 8px 0 var(--shade);position:relative}
+.page .no{font-size:13px;font-weight:700;color:var(--coral);letter-spacing:.08em;padding-bottom:8px;border-bottom:2px dashed var(--line)}
+.page h2{font-size:clamp(21px,6vw,25px);line-height:1.35;margin:14px 0 22px;font-weight:900}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:72px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:17px;line-height:1.45;position:relative;transition:border-color .15s,transform .15s}
+.opt .tick{flex:none;width:34px;height:34px;border-radius:50%;border:2px dashed var(--muted);display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff}
+.opt.sel{border-color:var(--c);transform:scale(.98)}
+.opt.sel .tick{border:0;background:var(--c);animation:stamp .28s ease-out}
+.opts.lock{pointer-events:none}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-25deg);opacity:0}70%{transform:scale(.9) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+.back{align-self:flex-start;margin-top:14px;border:0;background:none;color:var(--muted);font-size:15px;min-height:44px;padding:0 4px}
+/* 加賽 */
+.tie .opt{flex-direction:column;align-items:flex-start;gap:4px}
+.tie .opt b{font-size:19px;color:var(--c)}
+/* 結果 */
+.res h2{font-size:clamp(24px,7vw,30px);line-height:1.3;margin:4px 0 4px;font-weight:900}.res h2 span{display:block}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 8px}
+.stamp{aspect-ratio:1;border-radius:50%;border:5px solid var(--c);color:var(--c);display:grid;place-content:center;text-align:center;position:relative;background:var(--paper);box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 7px var(--c)}
+.stamp:nth-child(1){transform:rotate(-9deg)}.stamp:nth-child(2){transform:rotate(7deg)}
+.stamp .L{font-size:clamp(46px,15vw,64px);font-weight:900;line-height:1}
+.stamp .n{font-size:clamp(17px,5vw,21px);font-weight:900;line-height:1.2}
+.stamp .r{font-size:12px;font-weight:700;letter-spacing:.1em;margin-top:4px;opacity:.85}
+.on .stamp{animation:drop .45s ease-out both}.on .stamp:nth-child(2){animation-delay:.25s}
+@keyframes drop{0%{transform:scale(1.8) rotate(-20deg);opacity:0}100%{opacity:1}}
+.pile{margin:18px 0;padding:16px 18px;border-radius:18px;background:#2E3A59;color:#F7EFE2}
+.pile .k{font-size:14px;color:#F2C04D;font-weight:700}
+.pile .v{text-align:center;font-size:15px;font-weight:700;color:#E4D6C1;margin-top:8px}
+.card{background:var(--paper);border-radius:20px;padding:18px;box-shadow:0 7px 0 var(--shade);margin-top:16px}
+.card h3{font-size:19px;margin:0 0 4px;font-weight:900}
+.hex{max-width:300px;margin:0 auto;display:block;width:100%;height:auto}
+.hex text{font-family:inherit;font-weight:900}
+.type{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-top:2px dashed var(--line)}
+.type:first-of-type{border-top:0}
+.type .badge{width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center}
+.type p{margin:2px 0 8px;color:var(--sub);font-size:15px}
+.tip{font-size:13px;color:var(--coral);font-weight:700;margin:0 0 4px}
+.pr label{display:block;font-size:14px;color:var(--sub);margin:12px 0 6px}
+.pr input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.pr input:focus{outline:none;border-color:var(--coral)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg)}
+.seg button.pick{border-color:var(--navy);background:var(--navy);color:var(--paper)}
+.blocks{display:grid;gap:8px;margin-top:16px}
+.blk{border-radius:12px;padding:10px 12px 10px 14px;background:var(--bg);border-left:6px solid var(--k);font-size:15px;line-height:1.55}
+.blk b{display:block;font-size:12px;color:var(--k);letter-spacing:.05em}
+.blk mark{background:none;color:var(--coral);font-weight:700}
+.code{margin:14px 0 6px;font-size:15px;color:var(--muted)}.code b{font-size:26px;letter-spacing:.12em;color:var(--ink);margin-left:6px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:15px}
+.rank li i{font-style:normal;font-weight:900;color:var(--c)}.rank li span{color:var(--muted);font-size:14px}
+.rank li.top{background:color-mix(in srgb,var(--c) 18%,var(--bg))}
+.rank .bar{display:block;height:6px;border-radius:3px;background:var(--c);margin-top:4px}
+.gear{display:flex;flex-wrap:wrap;gap:6px}
+.gear button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg)}
+.gear button.pick{border-color:#C0577E;background:#C0577E;color:#fff}
+/* 花牌（經典赤短）職業卡：天空是該型顏色 */
+.type .jobs{grid-column:1/-1}
+.jobs{display:flex;flex-wrap:nowrap;gap:0;padding:14px 0 6px;justify-content:center}
+.hf{--w:100px;position:relative;flex:0 0 var(--w);width:var(--w);aspect-ratio:104/170;margin-left:-30px;padding:0;border:3px solid #141414;border-radius:6px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(var(--sky,#C4302B) 0 42%,#F2E9D6 42%);box-shadow:2px 4px 0 rgba(0,0,0,.25);transform:rotate(var(--r,0deg));transform-origin:50% 110%;transition:transform .18s,box-shadow .18s;font:inherit;color:#141414}
+.hf:first-child{margin-left:0}
+.hf:nth-child(1){--r:-7deg}.hf:nth-child(2){--r:-2.5deg}.hf:nth-child(3){--r:2.5deg}.hf:nth-child(4){--r:7deg}
+.hf::before{content:"";position:absolute;left:12%;top:5%;width:76%;aspect-ratio:1;border-radius:50%;background:#F0D878;border:2px solid #141414}
+.hf::after{content:"";position:absolute;left:-30%;right:-10%;bottom:8%;height:30%;border-radius:50% 50% 0 0/100% 100% 0 0;background:#1C1C1E}
+.hf .tz{position:absolute;z-index:2;left:7%;top:24%;width:30%;height:60%;background:var(--tzb,#C4302B);border:2px solid #141414;transform:rotate(-5deg);display:flex;align-items:center;justify-content:center;
+  writing-mode:vertical-rl;font-family:"Noto Serif TC","Songti TC","STSong","PMingLiU",serif;font-weight:900;line-height:1;letter-spacing:.04em;white-space:nowrap;color:var(--tzc,#FAF0DE)}
+.hf .sl{position:absolute;z-index:2;right:6%;top:4%;width:24px;height:24px;border-radius:50%;background:#FAF4E6;border:2px solid #141414;color:var(--sky);font:900 12px/20px "Noto Serif TC",serif;text-align:center}
+.hf .lv{position:absolute;z-index:2;left:0;right:0;bottom:0;height:12%;background:#1C1C1E;color:#F2E9D6;font-size:11px;font-weight:700;display:flex;align-items:center;padding-left:9%;letter-spacing:.05em}
+.hf:hover,.hf:focus-visible{transform:rotate(var(--r)) translateY(-8px);z-index:3;outline:none}
+.hf.pick{transform:rotate(0deg) translateY(-14px);z-index:4;box-shadow:0 0 0 3px #F0D878,3px 8px 0 rgba(0,0,0,.3)}
+.backs{display:flex;gap:26px;justify-content:center;margin:14px 0 8px}
+.hf.big{--w:96px;margin:0;cursor:default;transform:none;overflow:visible;box-shadow:5px 5px 0 #E8DCC3,5px 5px 0 2px #141414,10px 10px 0 #CFC2A6,10px 10px 0 2px #141414}
+.hf.big::after{left:0;right:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.hf.big .tz{left:34%;top:28%;width:32%;height:56%;transform:none;font-size:21px}
+.hf.big .sl{right:auto;left:50%;margin-left:14px;top:5%}
+.sum{font-size:17px;line-height:1.6;font-weight:700;margin:0}.sum b{color:var(--coral)}
+.pcode{text-align:center;border:2px dashed var(--ink)}.pcode .big{font-size:34px;font-weight:900;letter-spacing:.14em;margin:4px 0 2px;font-family:ui-monospace,Menlo,monospace}
+.cin{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-size:26px;font-weight:900;letter-spacing:.14em;text-align:center;text-transform:uppercase}
+.cin::placeholder{color:#c9bca8;font-weight:700}
+#s-code .note a{color:var(--ink);font-weight:700}
+.err{color:var(--coral);font-weight:700;font-size:14px;margin:8px 0 0;min-height:1em}
+.empty{padding:16px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15px;text-align:center;margin-top:16px}
+.copy{margin-top:14px;width:100%}
+.again{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 10px}
+
+/* 每張卡：六型構圖＋職業主圖（程式畫） */
+.hf{background:#F2E9D6}.hf::before,.hf::after,.hf.big::after{display:none}
+.hf .art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hf .tz{top:30%;height:56%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 樣式三：卡紙剪貼 */
+:root{--bg:#D9B98C;--paper:#FFF8EA;--shade:#8E6B43;--ink:#2B2118;--sub:#4E3F30;--muted:#7A6650;--line:#E0CDAE;--coral:#E2573B;--mint:#3F9B7A;--must:#F0B429;--navy:#2C5A47}
+body{background:#D9B98C;background-image:radial-gradient(#00000010 1px,transparent 1.2px);background-size:6px 6px}
+.cover{background:#2E5E8C;border-radius:4px;transform:rotate(-1.2deg);box-shadow:0 0 0 8px #FFF8EA,10px 12px 0 8px #8E6B4366;clip-path:polygon(0 2%,6% 0,20% 1.5%,40% 0,62% 1.2%,80% 0,100% 1.5%,99% 30%,100% 60%,99% 98%,80% 100%,55% 98.5%,30% 100%,8% 98.6%,0 100%,1% 60%)}
+.cover::before{border:2px dashed #FFF8EA88;border-radius:2px}
+.cover h1{color:#FFF8EA}.cover .k{color:#F0B429}
+.cover svg{transform:rotate(4deg)}
+.btn{background:#E2573B;border-radius:6px;transform:rotate(-1deg);box-shadow:4px 5px 0 #8E6B43}
+.ghost{background:#FFF8EA;transform:rotate(1deg)}
+.page,.card{border-radius:4px;box-shadow:6px 8px 0 #8E6B4380;transform:rotate(.6deg)}
+.page::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:#F0B429cc;transform:rotate(-3deg)}
+.opt{background:#FFF8EA;border:2px solid #E0CDAE;border-radius:4px;box-shadow:2px 3px 0 #E0CDAE}
+.opt:nth-child(2){transform:rotate(-.6deg)}.opt:nth-child(3){transform:rotate(.5deg)}
+.top b{color:#2B2118}
+.stamp{background:#FFF8EA}
+.pile{background:#3F9B7A;border-radius:4px;transform:rotate(-.8deg);box-shadow:5px 6px 0 #8E6B4380}
+
+
+/* 做法五 剪紙職人卡 */
+.hf{background:none;border:2px solid #2B2118;border-radius:6px}.hf .tz,.hf .sl,.hf .lv{display:none}
+
+/* 護照綠：中華民國護照的深綠，調成跟簡報卡紙同一組色 */
+.cover{background:#2C5A47!important;box-shadow:inset 0 0 0 6px #2C5A47,inset 0 0 0 8px #D8B45C,0 0 0 8px #FFF8EA,10px 12px 0 8px #8E6B4366!important}
+.cover::before{border:1.5px solid #D8B45C!important}
+.cover h1{color:#F3D98B!important}.cover .k{color:#F3D98B!important}
+.cover p,.cover .sub{color:#F4EBD8!important}
+.cover svg *{stroke:#F3D98B}
+</style>
+</head>
+<body>
+<main>
+  <section class="screen on" id="s-cover">
+    <div class="cover">
+      <div class="k">第一階段・興趣探索</div>
+      <h1>解鎖我的<br>職涯 DNA</h1>
+      <div class="sub">未來職人護照</div>
+      <svg viewBox="0 0 150 150" aria-hidden="true">
+        <g fill="none" stroke="#F2C04D" stroke-width="3">
+          <polygon points="75,14 128,44 128,106 75,136 22,106 22,44"/>
+          <polygon points="75,40 105,57 105,93 75,110 45,93 45,57" opacity=".55"/>
+          <line x1="75" y1="14" x2="75" y2="136" opacity=".35"/><line x1="22" y1="44" x2="128" y2="106" opacity=".35"/><line x1="128" y1="44" x2="22" y2="106" opacity=".35"/>
+        </g>
+        <g fill="#F2C04D" font-size="15" font-weight="900" text-anchor="middle" font-family="Noto Sans TC,sans-serif">
+          <text x="75" y="10">R</text><text x="140" y="44">I</text><text x="140" y="116">A</text><text x="75" y="150">S</text><text x="10" y="116">E</text><text x="10" y="44">C</text>
+        </g>
+      </svg>
+      <p>12 個小情境，選最像你的那一個。<br>每答一題蓋一個章，大約 1 分鐘。</p>
+    </div>
+    <div class="start">
+      <button class="btn" id="go">開始蓋章</button>
+      <p class="note">這是課堂上的探索小遊戲，不是正式的心理測驗。<br>不用登入，也不會記錄你的答案。</p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-q">
+    <div class="top"><b id="qcount">第 1 站／共 12 站</b><div class="dots" id="dots"></div></div>
+    <div class="page">
+      <div class="no" id="qno">第 1 站</div>
+      <h2 id="qtext"></h2>
+      <div class="opts" id="opts"></div>
+    </div>
+    <button class="back" id="back">← 上一題</button>
+  </section>
+
+  <section class="screen tie" id="s-tie">
+    <div class="page">
+      <div class="no">加賽一題</div>
+      <h2 id="tietext">這幾型的章一樣多，哪一個更像你？</h2>
+      <div class="opts" id="tieopts"></div>
+    </div>
+  </section>
+
+  <section class="screen res" id="s-code">
+    <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">未來職人造偶所・第 3 節</div>
+    <h2 style="margin:4px 0 12px">找回你的紙偶提示詞</h2>
+    <div class="card">
+      <h3 style="margin-top:0">輸入你的職人代碼</h3>
+      <p class="note" style="margin:0 0 8px">代碼在學習單 1，像 AI 或 AI-09 這樣。</p>
+      <input id="cin" class="cin" type="text" maxlength="6" placeholder="AI-09" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn" id="cgo" type="button" style="margin-top:10px">找我的結果</button>
+      <p class="err" id="cerr" aria-live="polite"></p>
+    </div>
+    <div id="cres" hidden>
+      <div class="card"><p class="sum" id="csum"></p></div>
+      <div class="card" id="cdetail"></div>
+    </div>
+    <p class="note" style="text-align:center">忘了代碼？<a href="#" id="cnone">直接選職業</a>，或回去<a href="./" id="cquiz">重做興趣測驗</a>。</p>
+  </section>
+  <section class="screen res" id="s-job">
+    <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">職人卡・翻面看看</div>
+    <div class="card" style="text-align:center">
+      <div id="jcard" style="width:150px;margin:6px auto 12px"></div>
+      <h2 id="jname" style="margin:0 0 6px"></h2>
+      <div id="jtag" style="font-weight:700;color:var(--sub)"></div>
+      <p id="jdesc" style="margin:10px 0 0;color:var(--sub)"></p>
+    </div>
+    <div class="card pr">
+      <h3>這個職人的紙偶提示詞</h3>
+      <p class="note" style="margin:0 0 8px">第 4 節用。複製後貼到 AI 生圖工具（例如 Gemini），要改性別、年紀或加 AI 配備，可以先做完測驗再到結果頁調整。</p>
+      <div id="jblocks"></div>
+      <button class="btn" id="jcopy" type="button" style="margin-top:12px">複製提示詞</button>
+      <div id="jcopied" class="note" style="text-align:center"></div>
+    </div>
+    <button class="btn" id="jgo" type="button">做興趣測驗，找我的職涯 DNA</button>
+  </section>
+  <section class="screen res" id="s-res">
+    <div class="no" style="color:var(--coral);font-weight:700;font-size:14px">入境許可</div>
+    <h2 id="rtitle"></h2>
+    <div class="stamps" id="stamps"></div>
+    <div class="pile"><div class="k">下一步：去拿這兩疊職業卡</div><div class="backs" id="backs"></div><div class="v" id="pile"></div></div>
+    <div class="card"><p class="sum" id="sum"></p></div>
+    <div class="card pcode">
+      <h3 style="margin:0">你的職人代碼</h3>
+      <div class="big" id="pcode"></div>
+      <p class="note" id="pcodenote" style="margin:0">抄到學習單 1。第 3 節打開「紙偶提示詞」頁，輸入這組代碼就能回到你的結果。</p>
+    </div>
+    <div class="card">
+      <h3>你的六型排名</h3>
+      <p class="note" style="margin:0 0 6px">每一型最多 6 個章，越外圈代表越常選它。</p>
+      <svg class="hex" id="hex" viewBox="0 0 300 300" role="img" aria-label="六種興趣類型的分數圖"></svg>
+      <div class="code" id="code"></div>
+      <ol class="rank" id="rank"></ol>
+    </div>
+    <div class="card" id="detail"></div>
+    <div class="card pr" id="prompt">
+      <h3>做我的紙偶提示詞</h3>
+      <p class="note" style="margin:0">上面點一個職業，或打你挑到的職業卡。提示詞會照第 4 節的「提示詞積木」排好，複製後貼到 AI 生圖工具（例如 Gemini）。</p>
+      <label for="job">職業</label>
+      <input id="job" type="text" maxlength="20" placeholder="例如：廚師" autocomplete="off">
+      <label>角色是</label>
+      <div class="seg" id="who"><button data-v="女性" class="pick">女性</button><button data-v="男性">男性</button><button data-v="">不指定</button></div>
+      <label>年紀</label>
+      <div class="seg" id="age"><button data-v="年輕的" class="pick">年輕</button><button data-v="中年的">中年</button><button data-v="年長的">年長</button></div>
+      <label>幫他加上 AI 時代的配備（可以多選）</label>
+      <div class="gear" id="gear"><button data-v="科技眼鏡">科技眼鏡</button><button data-v="機器人助手">機器人助手</button><button data-v="智慧工具">智慧工具</button><button data-v="未來服裝">未來服裝</button></div>
+      <input id="gear2" type="text" maxlength="12" placeholder="還想加別的？自己寫，例如：會飛的背包" autocomplete="off" style="margin-top:8px">
+      <div id="blocks"></div>
+      <button class="btn copy" id="copy" hidden>複製提示詞</button>
+      <p class="note" id="copied" style="text-align:center;margin:8px 0 0" aria-live="polite"></p>
+    </div>
+    <div class="again"><button class="btn" id="again">再玩一次</button></div>
+    <p class="note" style="text-align:center">結果只是幫你開始找方向，不代表你只能做這些工作。<br>卡片下方標的是一、二、三級產業；實際的卡以老師的牌堆為準。</p>
+  </section>
+</main>
+<script>
+{
+const T={
+ R:{n:"實用型",c:"#4FA893",d:"喜歡動手做、修東西、用工具，看得到成果最有成就感。",jobs:[["養殖漁民","一級"],["木工師傅","二級"],["汽車維修技師","三級"],["消防員","三級"]]},
+ I:{n:"研究型",c:"#4A7BB7",d:"喜歡問為什麼、查資料、做實驗，把一個問題想到透。",jobs:[["食品研發人員","二級"],["半導體製程工程師","二級"],["獸醫師","三級"],["程式設計師","三級"]]},
+ A:{n:"藝術型",c:"#EE7B66",d:"喜歡畫、寫、演、做，想做出跟別人不一樣的東西。",jobs:[["服裝打版師","二級"],["陶藝師","二級"],["插畫家","三級"],["舞台設計師","三級"]]},
+ S:{n:"社會型",c:"#D9A12E",d:"喜歡跟人相處、教別人、幫別人度過難關。",jobs:[["幼兒園教師","三級"],["護理師","三級"],["社會工作師","三級"],["職能治療師","三級"]]},
+ E:{n:"企業型",c:"#C0577E",d:"喜歡帶頭、提點子、說服大家一起把事情做成。",jobs:[["生產線主管","二級"],["餐廳店長","三級"],["業務專員","三級"],["活動企劃","三級"]]},
+ C:{n:"事務型",c:"#7A6AAE",d:"喜歡整理、照步驟來，把細節弄得清清楚楚。",jobs:[["品管檢驗員","二級"],["會計人員","三級"],["物流倉儲管理員","三級"],["銀行櫃員","三級"]]}
+};
+const ORDER=["R","I","A","S","E","C"];
+const Q=[
+ ["校慶園遊會，你想負責哪一攤？",{R:"搭攤位、拉延長線、把桌子固定好",A:"畫招牌，設計攤位要長什麼樣子",S:"站在攤位前招呼人、帶小朋友玩遊戲"}],
+ ["班上要辦戶外教學，你會接哪個工作？",{I:"先查清楚那個地方的歷史和天氣",E:"提出想去的地點，說服大家投票",C:"收錢、記帳、排好遊覽車座位表"}],
+ ["放假多出一整個下午，你比較想：",{R:"把壞掉的腳踏車拆開修好",I:"看一支講宇宙的影片，看完還想再查",E:"擺個二手攤，把用不到的東西賣掉"}],
+ ["分組報告，你最想當哪個角色？",{A:"做簡報的版面和插圖",S:"協調大家，照顧跟不上的組員",C:"把資料整理成表格，檢查有沒有漏"}],
+ ["家裡要搬家，你想幫忙哪一塊？",{R:"組裝新家具、搬重的東西",S:"陪阿嬤整理舊東西，聽她講以前的事",C:"幫每個箱子貼標籤、列好清單"}],
+ ["如果可以參加一個社團：",{I:"科學實驗社",A:"漫畫社或熱音社",E:"學生會或創業社"}],
+ ["拿到一台新手機，你第一件事會：",{R:"先把保護貼貼好、殼裝上",I:"研究每個設定到底是做什麼的",C:"把 App 分類，放進資料夾"}],
+ ["班上要演一齣戲，你想做：",{A:"做道具和服裝",S:"幫緊張的同學對台詞、替大家打氣",E:"當導演，決定誰演什麼"}],
+ ["如果開一家小店，你想負責：",{R:"在後場把商品親手做出來",A:"設計招牌、包裝和菜單",E:"想辦法讓更多客人上門"}],
+ ["你最喜歡哪一種作業？",{I:"自己做實驗，找出答案",S:"去訪問別人，聽他們的故事",C:"照步驟一步一步完成，整理得整整齊齊"}],
+ ["放學路上看到一隻受傷的小鳥：",{R:"找個紙箱，做一個臨時的窩",I:"查牠是什麼鳥、受傷該怎麼處理",S:"找路過的人一起來幫忙照顧"}],
+ ["畢業旅行要做紀念品，你想：",{A:"自己畫圖，做成貼紙",E:"跟廠商談價錢，拿到最划算的方案",C:"把大家要的數量和尺寸整理成表"}]
+];
+const $=id=>document.getElementById(id);
+let i=0,picks=[],busy=false;
+const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)};
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const slow=!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+
+function dots(){$("dots").innerHTML=Q.map((_,k)=>`<i class="${k<picks.length?"d":""}" style="${k<picks.length?"--c:"+T[picks[k]].c:""}"></i>`).join("")}
+function renderQ(){
+  const [text,opts]=Q[i];
+  $("qcount").textContent=`第 ${i+1} 站／共 ${Q.length} 站`;
+  $("qno").textContent=`第 ${i+1} 站`;
+  $("qtext").textContent=text;
+  $("opts").className="opts";
+  $("opts").innerHTML=shuffle(Object.keys(opts)).map(t=>`<button class="opt" data-t="${t}" style="--c:${T[t].c}"><span class="tick" aria-hidden="true"></span><span>${opts[t]}</span></button>`).join("");
+  $("back").style.visibility=i?"visible":"hidden";
+  dots();
+}
+function choose(btn,after){
+  if(busy)return;busy=true;
+  btn.classList.add("sel");btn.querySelector(".tick").textContent=btn.dataset.t;
+  btn.parentElement.classList.add("lock");
+  setTimeout(()=>{busy=false;after(btn.dataset.t)},slow?420:80);
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;
+  choose(b,t=>{picks[i]=t;picks.length=i+1;i++;i<Q.length?renderQ():finish()})});
+$("back").addEventListener("click",()=>{if(i>0&&!busy){i--;picks.length=i;renderQ()}});
+$("go").addEventListener("click",()=>{i=0;picks=[];renderQ();show("s-q")});
+$("again").addEventListener("click",()=>{show("s-cover")});
+
+let score={},top=[];
+function finish(){
+  score={};ORDER.forEach(t=>score[t]=0);picks.forEach(t=>score[t]++);
+  top=[];decide();
+}
+function decide(){
+  const left=ORDER.filter(t=>!top.includes(t));
+  const best=Math.max(...left.map(t=>score[t]));
+  const group=left.filter(t=>score[t]===best);
+  const need=2-top.length;
+  if(group.length<=need){top.push(...group);if(top.length<2)return decide();return result()}
+  tie(group);
+}
+function tie(group){
+  $("tietext").textContent=group.length===2?"這兩型的章一樣多，哪一個更像你？":`這 ${group.length} 型的章一樣多，哪一個最像你？`;
+  $("tieopts").className="opts";
+  $("tieopts").innerHTML=group.map(t=>`<button class="opt" data-t="${t}" style="--c:${T[t].c}"><b>${t} ${T[t].n}</b><span>${T[t].d}</span></button>`).join("");
+  show("s-tie");
+}
+$("tieopts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||busy)return;
+  busy=true;b.classList.add("sel");b.parentElement.classList.add("lock");
+  setTimeout(()=>{busy=false;top.push(b.dataset.t);top.length<2?decide():result()},slow?300:60)});
+
+function hex(){
+  const cx=150,cy=150,R=96,pt=(k,r)=>{const a=(-90+60*k)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const ring=f=>ORDER.map((_,k)=>pt(k,R*f).map(v=>v.toFixed(1)).join(",")).join(" ");
+  let s="";
+  [1/3,2/3,1].forEach(f=>s+=`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="2"/>`);
+  const mine=ORDER.map((t,k)=>pt(k,R*Math.max(score[t],.25)/6).map(v=>v.toFixed(1)).join(",")).join(" ");
+  s+=`<polygon points="${mine}" fill="rgba(238,123,102,.28)" stroke="#EE7B66" stroke-width="3" stroke-linejoin="round"/>`;
+  ORDER.forEach((t,k)=>{const[x,y]=pt(k,R+24);const hot=top.includes(t);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19" fill="${hot?T[t].c:"var(--paper)"}" stroke="${T[t].c}" stroke-width="2.5"/>`+
+       `<text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-size="17" fill="${hot?"#fff":T[t].c}">${t}</text>`;
+    const[sx,sy]=pt(k,R*Math.max(score[t],.25)/6);
+    s+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4" fill="#EE7B66"/>`;});
+  $("hex").innerHTML=s;
+}
+
+const esc=v=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let who="女性",age="年輕的",gear=[];
+const GEAR={"科技眼鏡":"一副科技眼鏡","機器人助手":"一個小機器人助手","智慧工具":"一樣這個工作會用到的智慧工具","未來服裝":"一件未來工作服"};
+function gearBlock(job){
+  const own=$("gear2").value.trim();
+  const list=gear.map(g=>GEAR[g]).concat(own?[esc(own)]:[]);
+  if(!list.length)return ["未來配備","#C0577E",`另外畫一件十年後的<mark>${esc(job)}</mark>會穿的未來工作服或裝備，做成可以疊在身體上的短版零件，不能蓋住肩膀和髖部的接點，也要畫接點記號。`];
+  return ["未來配備","#C0577E",`另外畫十年後的<mark>${esc(job)}</mark>會用到的 AI 時代配備：<mark>${list.join("、")}</mark>。每一件都畫成分開的零件；要疊在身上的做成短版，不能蓋住肩膀和髖部的接點，也要畫接點記號。`];
+}
+function blocksFor(job){
+  const p=`${age}${who}${job}`;
+  return [
+   ["角色","#EE7B66",`畫一個<mark>${esc(p)}</mark>的紙偶，正面站立，表情自然。`],
+   ["服裝和道具","#D9A12E",`穿著看得出是<mark>${esc(job)}</mark>的工作服，手上拿一樣這個工作常用的工具；工具要另外畫成一個零件，不要黏在手上。`],
+   ["零件","#4FA893","把紙偶拆成 6 個分開的零件：頭（不含脖子）、身體（含脖子）、左手臂、右手臂、左腿、右腿，零件之間留空白。"],
+   ["接點","#4A7BB7","脖子、兩邊肩膀、兩邊髖部是 5 個接點，每個接點兩邊的零件都畫一個小圓點記號，位置要對得上。"],
+   gearBlock(job),
+   ["畫風","#7A6AAE","平面線稿加淡淡的上色，白色背景，零件平鋪在一張紙上。不要寫任何文字、標題或說明，也不要畫組裝好的完成圖。"]];
+}
+function renderPrompt(){
+  const job=$("job").value.trim();
+  document.querySelectorAll(".jobs button").forEach(b=>b.classList.toggle("pick",b.dataset.j===job));
+  if(typeof setCode==="function"&&$("s-res").classList.contains("on"))setCode();
+  if(!job){$("blocks").innerHTML=`<div class="empty">先選一個職業，提示詞會出現在這裡</div>`;$("copy").hidden=true;return}
+  $("blocks").innerHTML=`<div class="blocks">`+blocksFor(job).map(b=>`<div class="blk" style="--k:${b[1]}"><b>${b[0]}</b>${b[2]}</div>`).join("")+`</div>`;
+  $("copy").hidden=false;$("copied").textContent="";
+}
+$("detail").addEventListener("click",e=>{const b=e.target.closest(".jobs button");if(!b)return;$("job").value=b.dataset.j;renderPrompt();$("prompt").scrollIntoView({behavior:slow?"smooth":"auto",block:"start"})});
+$("job").addEventListener("input",renderPrompt);
+const seg=(id,set)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("pick",x===b));set(b.dataset.v);renderPrompt()});
+seg("who",v=>who=v);seg("age",v=>age=v);
+$("gear").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.classList.toggle("pick");gear=[...$("gear").querySelectorAll("button.pick")].map(x=>x.dataset.v);renderPrompt()});
+$("gear2").addEventListener("input",renderPrompt);
+$("copy").addEventListener("click",()=>{
+  const job=$("job").value.trim();if(!job)return;
+  const text=blocksFor(job).map(b=>b[2].replace(/<\/?mark>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join("\n");
+  const ok=()=>{$("copied").textContent="複製好了，貼到 AI 生圖工具就能用"};
+  const fail=()=>{$("copied").textContent="這個瀏覽器不讓網頁複製，請長按上面的文字自己複製"};
+  try{navigator.clipboard.writeText(text).then(ok,fail)}catch(e){fail()}
+});
+const SKY={R:"#AA583A",I:"#3E6AA0",A:"#C4302B",S:"#348C78",E:"#C88C1E",C:"#283454"};
+// 24 職業主圖：viewBox -50 -50 100 100，粗黑線、平塗
+const K='stroke="#141414" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const W='#FAF4E6',R='#C4302B',N='#2E3A59',G='#9AA3AE',B='#8A5A34';
+const IC={
+"養殖漁民":`<path d="M-34 0 C-18 -22 18 -22 30 0 C18 22 -18 22 -34 0Z" fill="${W}" ${K}/><path d="M30 0 L44 -14 L44 14Z" fill="${R}" ${K}/><circle cx="-18" cy="-4" r="4" fill="#141414"/><path d="M-4 -12 Q2 0 -4 12" fill="none" ${K}/>`,
+"木工師傅":`<g transform="rotate(-35)"><rect x="-6" y="-16" width="12" height="54" rx="3" fill="${B}" ${K}/><rect x="-28" y="-34" width="56" height="20" rx="3" fill="${G}" ${K}/></g>`,
+"汽車維修技師":`<path d="M-30 30 L8 -8" stroke="#141414" stroke-width="18" stroke-linecap="round"/><path d="M-30 30 L8 -8" stroke="${G}" stroke-width="9" stroke-linecap="round"/><path d="M4 -30 a20 20 0 1 0 26 26 l-12 -4 l-10 -10z" fill="${G}" ${K}/>`,
+"消防員":`<path d="M0 -40 C16 -18 30 -6 26 16 C22 36 -22 36 -26 16 C-29 0 -16 -6 -10 -22 C-4 -10 0 -12 0 -40Z" fill="${W}" ${K}/><path d="M2 -4 C10 8 14 16 10 24 C6 32 -8 32 -10 24 C-12 16 -4 12 2 -4Z" fill="${R}" ${K} stroke-width="4"/>`,
+"食品研發人員":`<path d="M-10 -36 h20 M-6 -36 v22 L-30 30 h60 L6 -14 v-22" fill="${W}" ${K}/><path d="M-22 12 h44 L30 30 h-60z" fill="${R}" ${K}/><circle cx="4" cy="-2" r="4" fill="${W}" ${K} stroke-width="3"/>`,
+"半導體製程工程師":`<g ${K}>${[-18,-6,6,18].map(v=>`<path d="M${v} -38 v12 M${v} 26 v12 M-38 ${v} h12 M26 ${v} h12"/>`).join("")}</g><rect x="-26" y="-26" width="52" height="52" rx="4" fill="${N}" ${K}/><rect x="-12" y="-12" width="24" height="24" fill="${W}" ${K} stroke-width="4"/>`,
+"獸醫師":`<g fill="${W}" ${K}><ellipse cx="0" cy="14" rx="20" ry="17"/><ellipse cx="-24" cy="-10" rx="8" ry="11"/><ellipse cx="-8" cy="-26" rx="8" ry="11"/><ellipse cx="10" cy="-26" rx="8" ry="11"/><ellipse cx="25" cy="-10" rx="8" ry="11"/></g><path d="M-5 14 h10 M0 9 v10" stroke="${R}" stroke-width="5"/>`,
+"程式設計師":`<rect x="-36" y="-28" width="72" height="50" rx="5" fill="${N}" ${K}/><path d="M-12 -12 L-22 -3 L-12 6 M12 -12 L22 -3 L12 6 M4 -16 L-4 10" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 22 h28 v10 h-28z" fill="${G}" ${K}/>`,
+"服裝打版師":`<g fill="${W}" ${K}><circle cx="-16" cy="24" r="11"/><circle cx="16" cy="24" r="11"/></g><path d="M-10 15 L22 -38 M10 15 L-22 -38" stroke="#141414" stroke-width="9" stroke-linecap="round"/><path d="M-10 15 L22 -38 M10 15 L-22 -38" stroke="${G}" stroke-width="4" stroke-linecap="round"/>`,
+"陶藝師":`<path d="M-14 -34 h28 v6 c0 6 -6 6 -6 12 c18 6 26 18 24 30 c-2 16 -18 22 -26 22 h-12 c-8 0 -24 -6 -26 -22 c-2 -12 6 -24 24 -30 c0 -6 -6 -6 -6 -12z" fill="${B}" ${K}/><path d="M-22 10 h44" stroke="${W}" stroke-width="5"/>`,
+"插畫家":`<path d="M-30 34 L-20 10 L18 -32 L32 -18 L-10 20 Z" fill="${W}" ${K}/><path d="M18 -32 L32 -18 L38 -24 L24 -38Z" fill="${R}" ${K}/><path d="M-30 34 L-20 10 L-10 20Z" fill="#141414"/>`,
+"舞台設計師":`<rect x="-38" y="-30" width="76" height="52" fill="${N}" ${K}/><path d="M-8 -30 L-26 22 H22 L8 -30Z" fill="#F0D878" opacity=".55"/><path d="M-38 -30 C-30 -4 -32 12 -38 22 H-22 C-18 4 -18 -14 -14 -30Z M38 -30 C30 -4 32 12 38 22 H22 C18 4 18 -14 14 -30Z" fill="${R}" ${K}/><path d="M-38 -38 H38 V-28 C26 -22 14 -22 0 -28 C-14 -22 -26 -22 -38 -28Z" fill="${R}" ${K}/><path d="M-44 22 H44 L38 36 H-38Z" fill="${B}" ${K}/><rect x="-6" y="6" width="12" height="16" fill="${W}" ${K}/>`,
+"幼兒園教師":`<rect x="-34" y="4" width="30" height="30" fill="${R}" ${K}/><rect x="4" y="4" width="30" height="30" fill="${N}" ${K}/><rect x="-15" y="-28" width="30" height="30" fill="${W}" ${K}/><path d="M-5 -6 L0 -20 L5 -6 M-3 -10 h6" fill="none" stroke="#141414" stroke-width="3.5"/>`,
+"護理師":`<path d="M0 34 C-40 10 -40 -28 -18 -32 C-8 -34 -2 -26 0 -20 C2 -26 8 -34 18 -32 C40 -28 40 10 0 34Z" fill="${W}" ${K}/><path d="M-12 -4 h24 M0 -16 v24" stroke="${R}" stroke-width="8" stroke-linecap="round"/>`,
+"社會工作師":`<g fill="${W}" ${K}><circle cx="-16" cy="-18" r="11"/><circle cx="16" cy="-18" r="11"/><path d="M-36 30 c0 -22 10 -32 20 -32 c10 0 16 8 16 18 M36 30 c0 -22 -10 -32 -20 -32 c-10 0 -16 8 -16 18"/></g><path d="M0 34 C-16 22 -16 10 -6 8 C-2 8 0 12 0 12 C0 12 2 8 6 8 C16 10 16 22 0 34Z" fill="${R}" ${K} stroke-width="4"/>`,
+"職能治療師":`<path d="M-30 -30 h22 a9 9 0 1 1 16 0 h22 v22 a9 9 0 1 0 0 16 v22 h-22 a9 9 0 1 1 -16 0 h-22 v-22 a9 9 0 1 0 0 -16z" fill="${W}" ${K}/><path d="M-12 0 h24 M0 -12 v24" stroke="${R}" stroke-width="6" stroke-linecap="round"/>`,
+"生產線主管":`<g transform="rotate(10)"><path d="${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,b=a+.25,c=a+.55,d=a+.8;const p=(r,t)=>`${(r*Math.cos(t)).toFixed(1)} ${(r*Math.sin(t)).toFixed(1)}`;return `${i?'L':'M'}${p(26,a)} L${p(36,b)} L${p(36,c)} L${p(26,d)}`}).join(" ")}Z" fill="${G}" ${K}/><circle r="10" fill="${W}" ${K}/></g>`,
+"餐廳店長":`<path d="M-36 18 C-36 -14 36 -14 36 18Z" fill="${G}" ${K}/><path d="M-42 18 h84 v8 h-84z" fill="${W}" ${K}/><circle cx="0" cy="-16" r="6" fill="${G}" ${K}/><path d="M-20 4 C-18 -4 -10 -8 -4 -8" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`,
+"業務專員":`<rect x="-36" y="-16" width="72" height="48" rx="6" fill="${B}" ${K}/><path d="M-12 -16 v-10 h24 v10" fill="none" ${K}/><path d="M-36 4 h72" ${K}/><rect x="-7" y="-2" width="14" height="12" fill="${R}" ${K} stroke-width="4"/>`,
+"活動企劃":`<path d="M-32 -10 h14 L22 -32 v58 L-18 4 h-14z" fill="${W}" ${K}/><path d="M-26 4 l6 24 h12 l-6 -24" fill="${G}" ${K}/><path d="M32 -12 l8 -4 M34 2 h8 M32 16 l8 4" ${K}/><rect x="22" y="-32" width="6" height="58" fill="${R}" ${K} stroke-width="4"/>`,
+"品管檢驗員":`<circle cx="-6" cy="-6" r="24" fill="${W}" ${K}/><path d="M12 12 L34 34" stroke="#141414" stroke-width="12" stroke-linecap="round"/><path d="M-16 -6 L-8 4 L6 -14" fill="none" stroke="${R}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+"會計人員":`<rect x="-26" y="-36" width="52" height="72" rx="6" fill="${N}" ${K}/><rect x="-18" y="-28" width="36" height="16" fill="${W}" ${K} stroke-width="4"/>${[-4,10,24].flatMap(y=>[-12,0,12].map(x=>`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="${x==12&&y==24?R:W}" stroke="#141414" stroke-width="2"/>`)).join("")}`,
+"物流倉儲管理員":`<path d="M-30 -12 L0 -26 L30 -12 L0 2Z" fill="${W}" ${K}/><path d="M-30 -12 L0 2 V36 L-30 22Z" fill="${B}" ${K}/><path d="M30 -12 L0 2 V36 L30 22Z" fill="#B07A48" ${K}/><path d="M-16 -19 L14 -5 V8" fill="none" stroke="${R}" stroke-width="5"/>`,
+"銀行櫃員":`${[26,14,2].map(y=>`<ellipse cx="-12" cy="${y}" rx="22" ry="8" fill="#E0B84A" ${K}/>`).join("")}<circle cx="16" cy="-12" r="20" fill="#E0B84A" ${K}/><text x="16" y="-3" text-anchor="middle" font-size="26" font-weight="900" font-family="sans-serif" fill="#141414">$</text>`
+};
+const SC={
+R:(c)=>`<rect width="104" height="170" fill="${c}"/><path d="M0 150 L30 92 L52 122 L78 80 L104 112 V170 H0Z" fill="#1C1C1E"/><g fill="#2E6B3A" stroke="#141414" stroke-width="2"><path d="M88 92 l14 12 h-28z"/><path d="M88 102 l17 13 h-34z"/></g><rect x="86" y="115" width="5" height="14" fill="#6B3E26" stroke="#141414" stroke-width="1.5"/>`,
+I:(c)=>`<rect width="104" height="170" fill="#1E2A44"/><path d="M0 150 C20 118 50 110 70 112 C88 114 98 122 104 128 V170 H0Z" fill="${c}"/>${[6,16,27,38,50,62,74,86,97].map((x,i)=>`<path d="M${x} 152 Q${x+3} ${130-(i%3)*8} ${x+10} ${116-(i%2)*10}" stroke="#141414" stroke-width="2.2" fill="none"/>`).join("")}`,
+A:(c)=>`<rect width="104" height="170" fill="#F2E9D6"/><path d="M0 0 H104 V66 Q78 82 52 66 Q26 82 0 66Z" fill="${c}" stroke="#141414" stroke-width="2"/>${[[10,78],[96,80],[22,96],[90,100]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#F7B8C4" stroke="#141414" stroke-width="1.2">${[0,72,144,216,288].map(a=>`<ellipse rx="3.5" ry="5.5" transform="rotate(${a}) translate(0 -5)"/>`).join("")}<circle r="2" fill="#F0D878"/></g>`).join("")}<path d="M0 150 Q52 122 104 140 V170 H0Z" fill="#1C1C1E"/>`,
+S:(c)=>`<rect width="104" height="170" fill="${c}"/>${[8,22,36,96].map((x,i)=>`<g fill="#9B7BC8" stroke="#141414" stroke-width="1.2">${[0,1,2,3,4].map(k=>`<ellipse cx="${x+(k%2?3:-3)}" cy="${6+k*9+(i%2)*6}" rx="${5-k*.6}" ry="4.2"/>`).join("")}</g>`).join("")}<path d="M0 150 Q52 126 104 146 V170 H0Z" fill="#1C1C1E"/>`,
+E:(c)=>`<rect width="104" height="170" fill="${c}"/><path d="M0 150 Q52 120 104 140 V170 H0Z" fill="#1C1C1E"/>${[[16,126],[88,130]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#FAF4E6" stroke="#141414" stroke-width="1.2">${Array.from({length:12},(_,i)=>`<ellipse rx="2.4" ry="7" transform="rotate(${i*30}) translate(0 -6)"/>`).join("")}<circle r="3.5" fill="#F0D878"/></g>`).join("")}`,
+C:(c)=>`<rect width="104" height="170" fill="${c}"/><path d="M104 40 C80 60 70 70 56 100 M78 62 C90 72 96 86 98 96 M66 82 C56 92 48 108 46 120" stroke="#3B2A1E" stroke-width="4" fill="none" stroke-linecap="round"/>${[[96,92],[52,112],[86,70],[62,96],[44,124]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#E8505B" stroke="#141414" stroke-width="1.2">${[0,72,144,216,288].map(a=>`<circle r="3" transform="rotate(${a}) translate(0 -3.6)"/>`).join("")}<circle r="1.6" fill="#F0D878"/></g>`).join("")}<path d="M0 154 Q52 132 104 150 V170 H0Z" fill="#1C1C1E"/>`
+};
+
+
+const TNM={R:"實用型",I:"研究型",A:"藝術型",S:"社會型",E:"企業型",C:"事務型"};const FF='font-family="Noto Sans TC,sans-serif"';
+const art=(t,j,lv)=>{const c=SKY[t];const n=j||TNM[t];const body=j?`<g transform="translate(52 82) scale(.62) rotate(-6)">${IC[j]}</g>`:`<text x="52" y="102" text-anchor="middle" font-size="58" font-weight="900" fill="${c}" ${FF}>${t}</text>`;
+return `<svg class="art" viewBox="0 0 104 170" aria-hidden="true"><rect x="0" y="0" width="104" height="170" fill="${c}"/>
+<path d="M10 40 Q30 26 52 34 T96 30 V128 Q74 140 52 130 T8 134Z" fill="#2B2118" opacity=".25" transform="translate(3 3)"/>
+<path d="M10 40 Q30 26 52 34 T96 30 V128 Q74 140 52 130 T8 134Z" fill="#FFF8EA"/>
+<path d="M18 52 Q40 44 60 50 T88 46 V116 Q70 124 52 118 T16 120Z" fill="#F0B429" opacity=".55"/>${body}
+<rect x="9" y="9" width="20" height="20" rx="10" fill="#FFF8EA" stroke="#2B2118" stroke-width="1.5"/><text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="900" fill="${c}" ${FF}>${t}</text>
+<g transform="rotate(-3 52 150)"><rect x="10" y="139" width="84" height="21" fill="#F0B429"/><text x="52" y="154.5" text-anchor="middle" font-size="${n.length>6?8.5:n.length>4?10:12.5}" font-weight="900" fill="#2B2118" ${FF}>${n}</text></g>
+${lv?`<text x="95" y="23" text-anchor="end" font-size="8" font-weight="700" fill="#FFF8EA" ${FF}>${lv}產業</text>`:""}</svg>`};
+const hfv=t=>`--sky:${SKY[t]};`+(t==="A"?"--tzb:#F0D878;--tzc:#141414":"");
+const FIT={R:"動手做出看得到的成果",I:"把問題想清楚、弄懂原理",A:"創作出跟別人不一樣的東西",S:"跟人相處、幫別人解決困難",E:"帶頭提點子、說服大家一起做",C:"整理細節、照步驟把事情做好"};
+const summary=(a,b)=>`你是<b>${T[a].n}加${T[b].n}</b>，適合能${FIT[a]}，又能${FIT[b]}的工作。`;
+const ALL=ORDER.flatMap(k=>T[k].jobs.map(j=>j[0]));
+const pad=n=>String(n).padStart(2,"0");
+function setCode(){if(!$("pcode")||top.length<2)return;const j=$("job").value.trim(),n=ALL.indexOf(j);
+  $("pcode").textContent=top[0]+top[1]+(n>=0?"-"+pad(n+1):"");
+  $("pcodenote").textContent=n>=0?`代碼已包含你選的「${j}」。抄到學習單 1，第 3 節打開「紙偶提示詞」頁輸入這組代碼。`:(j?`「${j}」不在卡片裡，第 3 節輸入代碼後再打一次職業就好。抄到學習單 1。`:"抄到學習單 1。點下面一張職業卡，代碼會加上那個職業的號碼。第 3 節打開「紙偶提示詞」頁輸入這組代碼。")}
+function result(){
+  const [a,b]=top;
+  $("rtitle").innerHTML=`你最常選的是<span>${T[a].n}和${T[b].n}</span>`;
+  $("stamps").innerHTML=top.map((t,k)=>`<div class="stamp" style="--c:${T[t].c}"><div class="L">${t}</div><div class="n">${T[t].n}</div><div class="r">第 ${k+1} 型・${score[t]} 個章</div></div>`).join("");
+  $("pile").textContent=`${a} ${T[a].n}　＋　${b} ${T[b].n}`;
+  $("backs").innerHTML=top.map(t=>`<div class="hf big" style="${hfv(t)}" aria-hidden="true">${art(t)}<span class="tz">${T[t].n}</span><span class="sl">${t}</span></div>`).join("");
+  hex();
+  const ranked=ORDER.slice().sort((x,y)=>score[y]-score[x]||(top.indexOf(x)<0?9:top.indexOf(x))-(top.indexOf(y)<0?9:top.indexOf(y))||ORDER.indexOf(x)-ORDER.indexOf(y));
+  $("code").innerHTML=`你的興趣代碼<b>${a}${b}</b>`;
+  $("sum").innerHTML=summary(a,b);
+  $("rank").innerHTML=ranked.map((t,k)=>`<li class="${top.includes(t)?"top":""}" style="--c:${T[t].c}"><i>${k+1}</i><div>${t} ${T[t].n}<span class="bar" style="width:${Math.max(score[t],.15)/6*100}%"></span></div><span>${score[t]} 個章${k===0?"・最高":""}</span></li>`).join("");
+  $("detail").innerHTML=`<h3>這兩型的人常做的工作</h3><p class="tip">點一張職業卡，下面會出現它的紙偶提示詞</p>`+top.map(t=>`<div class="type" style="--c:${T[t].c}"><div class="badge">${t}</div><div><b>${T[t].n}</b><p>${T[t].d}</p></div><div class="jobs">${T[t].jobs.map(j=>`<button class="hf" style="${hfv(t)}" data-j="${j[0]}" aria-label="${j[0]}，${j[1]}產業">${art(t,j[0],j[1])}<span class="tz" style="font-size:${Math.min(18,Math.floor(84/j[0].length))}px">${j[0]}</span><span class="sl">${t}</span><span class="lv">${j[1]}產業</span></button>`).join("")}</div></div>`).join("");
+  $("job").value="";$("gear2").value="";gear=[];$("gear").querySelectorAll("button").forEach(x=>x.classList.remove("pick"));renderPrompt();
+  show("s-res");setCode();
+  const st=$("s-res");st.classList.remove("on");void st.offsetWidth;st.classList.add("on");
+}
+
+function openJob(name){let t=null,lv="";for(const k of ORDER){const f=T[k].jobs.find(j=>j[0]===name);if(f){t=k;lv=f[1];break}}if(!t)return false;
+ $("jcard").innerHTML=`<div class="hf big" style="${hfv(t)}" aria-hidden="true">${art(t,name,lv)}</div>`;
+ $("jname").textContent=name;$("jtag").textContent=`${t} ${T[t].n}・${lv}產業`;$("jdesc").textContent=`${T[t].n}的人${T[t].d}`;
+ const bl=blocksFor(name);$("jblocks").innerHTML=`<div class="blocks">`+bl.map(b=>`<div class="blk" style="--k:${b[1]}"><b>${b[0]}</b>${b[2]}</div>`).join("")+`</div>`;
+ $("jcopy").onclick=()=>{const txt=bl.map(b=>b[2].replace(/<[^>]+>/g,"")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$("jcopied").textContent="已複製"},()=>{$("jcopied").textContent="請長按上面的文字複製"})};
+ $("jgo").onclick=()=>show("s-cover");show("s-job");return true}
+const jobBtns=t=>`<div class="type" style="--c:${T[t].c}"><div class="badge">${t}</div><div><b>${T[t].n}</b><p>${T[t].d}</p></div><div class="jobs">${T[t].jobs.map(j=>`<button class="hf" style="${hfv(t)}" data-j="${j[0]}" aria-label="${j[0]}，${j[1]}產業">${art(t,j[0],j[1])}</button>`).join("")}</div></div>`;
+function openCode(raw){
+  const v=(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const m=v.match(/^([RIASEC])([RIASEC])(\d{1,2})?$/);
+  $("cerr").textContent="";
+  if(raw!==null&&!m){$("cerr").textContent="代碼看起來不對，應該是兩個英文字母，後面可能還有兩個數字，例如 AI-09。";return}
+  let types=ORDER,job="";
+  if(m){if(m[1]===m[2]){$("cerr").textContent="兩個英文字母應該不一樣，請再對一次學習單。";return}
+    types=[m[1],m[2]];top=types;
+    if(m[3]){const n=+m[3]-1;if(n<0||n>=ALL.length){$("cerr").textContent="數字超出範圍，請再對一次學習單。";return}job=ALL[n]}
+    $("csum").innerHTML=summary(m[1],m[2]);$("csum").parentElement.hidden=false;
+    $("cin").value=m[1]+m[2]+(m[3]?"-"+pad(+m[3]):"");
+  }else{$("csum").parentElement.hidden=true}
+  $("cdetail").innerHTML=`<h3>${m?"這兩型的職業卡":"所有職業卡"}</h3><p class="tip">點你挑到的那張，下面會出現紙偶提示詞；不在這裡的，直接在下面打字。</p>`+types.map(jobBtns).join("");
+  $("cres").hidden=false;$("cres").appendChild($("prompt"));
+  $("job").value=job;$("gear2").value="";gear=[];$("gear").querySelectorAll("button").forEach(x=>x.classList.remove("pick"));renderPrompt();
+  if(job)$("prompt").scrollIntoView({behavior:slow?"smooth":"auto",block:"start"});
+}
+$("cgo").addEventListener("click",()=>openCode($("cin").value));
+$("cin").addEventListener("keydown",e=>{if(e.key==="Enter")openCode($("cin").value)});
+$("cnone").addEventListener("click",e=>{e.preventDefault();openCode(null)});
+$("cdetail").addEventListener("click",e=>{const b=e.target.closest(".jobs button");if(!b)return;$("job").value=b.dataset.j;renderPrompt();$("prompt").scrollIntoView({behavior:slow?"smooth":"auto",block:"start"})});
+if(/\/prompt\/(index\.html)?$/.test(location.pathname))$("cquiz").href="../";
+if(/\/prompt\/(index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has("code")){const c=new URLSearchParams(location.search).get("code");show("s-code");if(c)openCode(c)}
+{const u=new URLSearchParams(location.search);let q=u.get("job");const n=u.get("j");if(!q&&n!==null){const all=ORDER.flatMap(k=>T[k].jobs.map(j=>j[0]));q=all[+n]}if(q)openJob(q);}
+}
+</script>
+</body>
+</html>
